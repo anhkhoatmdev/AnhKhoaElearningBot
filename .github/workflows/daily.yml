@@ -1,0 +1,30 @@
+name: Thong bao lich elearning
+
+on:
+  schedule:
+    - cron: "17 23 * * *"   # giờ UTC, tức khoảng 06:17 sáng giờ Việt Nam
+  workflow_dispatch:         # cho phép bấm chạy thử bằng tay
+
+permissions:
+  contents: write            # để lưu lại file seen.json
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Chay bot
+        env:
+          CALENDAR_URL: ${{ secrets.CALENDAR_URL }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+        run: python bot.py
+      - name: Luu danh sach da thay
+        run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add seen.json
+          git diff --cached --quiet || (git commit -m "cap nhat seen.json" && git push)
